@@ -1,0 +1,122 @@
+<div class="game-container">
+  <!-- Header del juego -->
+  <header class="game-header">
+    <h1 class="game-title">🎲 Juego de Adivinar el Número</h1>
+    <p class="game-subtitle">
+      Adivina el número secreto entre <strong>{{ rango().min }}</strong> y <strong>{{ rango().max }}</strong>
+    </p>
+  </header>
+
+  <!-- Selección de Dificultad -->
+  <div class="difficulty-selector">
+    <button
+      class="btn btn-difficulty"
+      [class.active]="dificultad() === 'facil'"
+      (click)="cambiarDificultad('facil')">
+      Fácil
+    </button>
+    <button
+      class="btn btn-difficulty"
+      [class.active]="dificultad() === 'medio'"
+      (click)="cambiarDificultad('medio')">
+      Medio
+    </button>
+    <button
+      class="btn btn-difficulty"
+      [class.active]="dificultad() === 'dificil'"
+      (click)="cambiarDificultad('dificil')">
+      Difícil
+    </button>
+  </div>
+
+
+  <!-- Área principal del juego -->
+  <main class="game-board">
+    <!-- Estado del juego -->
+    <div class="status-panel">
+      <div class="status-item">
+        <span class="status-label">Estado:</span>
+        <span class="status-value">{{ estadoJuego() }}</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Intentos:</span>
+        <span class="status-value">{{ intentos() }}</span>
+      </div>
+    </div>
+
+    <!-- Display del número adivinado -->
+    <div class="number-display" [class.winner]="haGanado()">
+      <div class="number-label">Tu último intento:</div>
+      <div class="number-value">
+        {{ numeroActual() === 0 ? '?' : numeroActual() }}
+      </div>
+    </div>
+
+    <!-- Mensaje de feedback -->
+    <div class="message-panel" [class.success]="haGanado()">
+      {{ mensaje() }}
+    </div>
+
+    <!-- Controles del juego -->
+    <div class="game-controls">
+      @if (!haGanado()) {
+        <form class="guess-form" (ngSubmit)="adivinarNumero(guessInput)" #form="ngForm">
+          <input
+            #guessInput
+            type="number"
+            class="guess-input"
+            placeholder="Escribe tu número..."
+            required
+            [min]="rango().min"
+            [max]="rango().max"
+          />
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="form.invalid">
+            🤔 Adivinar
+          </button>
+        </form>
+      } @else {
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="reiniciarJuego()">
+          🔄 Jugar de Nuevo
+        </button>
+      }
+    </div>
+
+    <!-- Historial -->
+    @if (historial().length > 0) {
+      <div class="history-panel">
+        <h3>📜 Historial de Intentos</h3>
+        <div class="history-list">
+          @for (h of historial(); track $index) {
+            <span class="history-item">{{h}}</span>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Estadísticas -->
+    @if (intentos() > 0) {
+      <div class="stats-panel">
+        <h3>📊 Estadísticas</h3>
+        <div class="stat-item">
+          <span>Probabilidad de acierto:</span>
+          <span>{{ (100 / (rango().max - rango().min + 1)).toFixed(2) }}%</span>
+        </div>
+        <div class="stat-item">
+          <span>Tu efectividad:</span>
+          <span>{{ haGanado() ? (100 / intentos()).toFixed(1) : '0' }}%</span>
+        </div>
+      </div>
+    }
+  </main>
+
+  <!-- Footer -->
+  <footer class="game-footer">
+    <p>Creado con ❤️ usando Angular Signals</p>
+  </footer>
+</div>
